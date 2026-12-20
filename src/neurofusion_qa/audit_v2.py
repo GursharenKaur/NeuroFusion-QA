@@ -16,6 +16,10 @@ from .identity_v2 import audit_identity_v2
 from .cardinality_v2 import audit_cardinality_v2, load_join_policy
 from .lineage_v2 import audit_lineage_v2, load_lineage_policy
 from .split_v2 import audit_split_v2, load_split_policy, load_equivalence_evidence
+from .denominator_v2 import (
+    audit_denominator_v2, load_metric_policy, load_metric_reference,
+    load_prediction_memberships,
+)
 from .pairing_v2 import (
     audit_pairing_v2, load_pairing_policy, load_identity_evidence,
 )
@@ -46,8 +50,8 @@ def main() -> int:
     )
 
     parser.add_argument(
-        "--families", nargs="+", choices=["I1", "I2", "I3", "I4", "I5"],
-        default=["I1", "I2", "I3", "I4", "I5"],
+        "--families", nargs="+", choices=["I1", "I2", "I3", "I4", "I5", "I6"],
+        default=["I1", "I2", "I3", "I4", "I5", "I6"],
     )
     parser.add_argument(
         "--join-policy", type=Path,
@@ -68,6 +72,11 @@ def main() -> int:
     )
     parser.add_argument("--equivalence-evidence", type=Path)
     parser.add_argument("--equivalence-review", type=Path)
+    parser.add_argument(
+        "--metric-policy", type=Path, default=Path("config/metric_policy_v2.json"),
+    )
+    parser.add_argument("--metric-reference-dir", type=Path)
+    parser.add_argument("--prediction-membership", type=Path)
     parser.add_argument("--summary-only", action="store_true",
                         help="Print counts only; still save all findings")
     args = parser.parse_args()
@@ -79,14 +88,16 @@ def main() -> int:
         schema,
     )
 
-    families = [family for family in ("I1", "I2", "I3", "I4", "I5") if family in args.families]
+    families = [family for family in ("I1", "I2", "I3", "I4", "I5", "I6") if family in args.families]
     findings = []
     policy_sha256 = None
     pairing_policy_sha256 = None
     evidence_sha256 = review_sha256 = None
     lineage_policy_sha256 = None
     split_policy_sha256 = None
+
     equivalence_evidence_sha256 = equivalence_review_sha256 = None
+    metric_policy_sha256 = metric_reference_hashes = prediction_membership_sha256 = None
     if "I1" in families:
         findings.extend(audit_identity_v2(tables))
     if "I2" in families:
@@ -113,6 +124,18 @@ def main() -> int:
         equivalence_review_sha256 = equivalence.review_sha256
         findings.extend(audit_split_v2(tables, split_policies, equivalence, lineage_policy))
 
+    if "I6" in families:
+        metric_policies, metric_policy_sha256 = load_metric_policy(args.metric_policy)
+        reference = None
+        if args.metric_reference_dir is not None:
+            if args.metric_reference_dir.resolve() == args.manifest_dir.resolve():
+                raise ValueError("I6 requires a separate independent reference manifest directory")
+            reference, metric_reference_hashes = load_metric_reference(args.metric_reference_dir)
+        predictions, prediction_membership_sha256 = load_prediction_memberships(
+            args.prediction_membership
+        )
+        findings.extend(audit_denominator_v2(tables, metric_policies, reference, predictions))
+
     summary = {
         "framework": "IdentityGuard-BIDS V2",
         "schema_version": schema["schema_version"],
@@ -126,6 +149,9 @@ def main() -> int:
         "split_policy_sha256": split_policy_sha256,
         "equivalence_evidence_sha256": equivalence_evidence_sha256,
         "equivalence_review_sha256": equivalence_review_sha256,
+        "metric_policy_sha256": metric_policy_sha256,
+        "metric_reference_manifest_hashes": metric_reference_hashes,
+        "prediction_membership_sha256": prediction_membership_sha256,
         "confirmed_violation_count": sum(
             f.status.value == "confirmed_violation" for f in findings
         ),

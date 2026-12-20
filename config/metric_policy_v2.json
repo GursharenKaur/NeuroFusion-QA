@@ -1,0 +1,191 @@
+{
+  "policy_version": "1.0",
+  "populations": [
+    {
+      "population_id": "pearl_participant_oof_fixture",
+      "analysis_id": "pearl_subject_cv_fixture",
+      "aggregation_level": "participant",
+      "unit_kind": "participant",
+      "selected_split": "test",
+      "selected_role": "held_out_evaluation",
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fold_aggregation": "unique_unit",
+      "aggregation_policy": "pooled_unique_test_units",
+      "allowed_modalities": [],
+      "excluded_participant_record_keys": [],
+      "slots_per_source": 0,
+      "metrics": [
+        {
+          "metric_id": "pearl_participant_denominator_fixture",
+          "metric_name": "evaluation_population_size_fixture"
+        }
+      ]
+    },
+    {
+      "population_id": "pearl_acquisition_oof_fixture",
+      "analysis_id": "pearl_subject_cv_fixture",
+      "aggregation_level": "acquisition",
+      "unit_kind": "acquisition",
+      "selected_split": "test",
+      "selected_role": "held_out_evaluation",
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fold_aggregation": "unique_unit",
+      "aggregation_policy": "pooled_unique_test_units",
+      "allowed_modalities": [],
+      "excluded_participant_record_keys": [],
+      "slots_per_source": 0,
+      "metrics": [
+        {
+          "metric_id": "pearl_acquisition_denominator_fixture",
+          "metric_name": "evaluation_population_size_fixture"
+        }
+      ]
+    },
+    {
+      "population_id": "pearl_window_oof_fixture",
+      "analysis_id": "pearl_subject_cv_fixture",
+      "aggregation_level": "window",
+      "unit_kind": "synthetic_window",
+      "selected_split": "test",
+      "selected_role": "held_out_evaluation",
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fold_aggregation": "unique_unit",
+      "aggregation_policy": "pooled_unique_test_units",
+      "allowed_modalities": [
+        "EEG"
+      ],
+      "excluded_participant_record_keys": [],
+      "slots_per_source": 3,
+      "metrics": [
+        {
+          "metric_id": "pearl_window_denominator_fixture",
+          "metric_name": "evaluation_population_size_fixture"
+        }
+      ]
+    },
+    {
+      "population_id": "alzheimer_participant_oof_fixture",
+      "analysis_id": "alzheimer_subject_cv_fixture",
+      "aggregation_level": "participant",
+      "unit_kind": "participant",
+      "selected_split": "test",
+      "selected_role": "held_out_evaluation",
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fold_aggregation": "unique_unit",
+      "aggregation_policy": "pooled_unique_test_units",
+      "allowed_modalities": [],
+      "excluded_participant_record_keys": [],
+      "slots_per_source": 0,
+      "metrics": [
+        {
+          "metric_id": "alzheimer_participant_denominator_fixture",
+          "metric_name": "evaluation_population_size_fixture"
+        }
+      ]
+    },
+    {
+      "population_id": "alzheimer_acquisition_oof_fixture",
+      "analysis_id": "alzheimer_subject_cv_fixture",
+      "aggregation_level": "acquisition",
+      "unit_kind": "acquisition",
+      "selected_split": "test",
+      "selected_role": "held_out_evaluation",
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fold_aggregation": "unique_unit",
+      "aggregation_policy": "pooled_unique_test_units",
+      "allowed_modalities": [],
+      "excluded_participant_record_keys": [],
+      "slots_per_source": 0,
+      "metrics": [
+        {
+          "metric_id": "alzheimer_acquisition_denominator_fixture",
+          "metric_name": "evaluation_population_size_fixture"
+        }
+      ]
+    },
+    {
+      "population_id": "alzheimer_derivative_oof_fixture",
+      "analysis_id": "alzheimer_subject_cv_fixture",
+      "aggregation_level": "derivative",
+      "unit_kind": "derivative",
+      "selected_split": "test",
+      "selected_role": "held_out_evaluation",
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fold_aggregation": "unique_unit",
+      "aggregation_policy": "pooled_unique_test_units",
+      "allowed_modalities": [],
+      "excluded_participant_record_keys": [],
+      "slots_per_source": 0,
+      "metrics": [
+        {
+          "metric_id": "alzheimer_derivative_denominator_fixture",
+          "metric_name": "evaluation_population_size_fixture"
+        }
+      ]
+    },
+    {
+      "population_id": "alzheimer_window_oof_fixture",
+      "analysis_id": "alzheimer_subject_cv_fixture",
+      "aggregation_level": "window",
+      "unit_kind": "synthetic_window",
+      "selected_split": "test",
+      "selected_role": "held_out_evaluation",
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fold_aggregation": "unique_unit",
+      "aggregation_policy": "pooled_unique_test_units",
+      "allowed_modalities": [
+        "EEG"
+      ],
+      "excluded_participant_record_keys": [],
+      "slots_per_source": 3,
+      "metrics": [
+        {
+          "metric_id": "alzheimer_window_denominator_fixture",
+          "metric_name": "evaluation_population_size_fixture"
+        }
+      ]
+    }
+  ]
+}
