@@ -1,0 +1,349 @@
+{
+  "schema_version": "2.0-draft",
+  "tables": {
+    "dataset_registry": {
+      "columns": [
+        "dataset_record_id",
+        "accession",
+        "dataset_namespace",
+        "dataset_version",
+        "dataset_doi",
+        "bids_version",
+        "git_commit",
+        "license",
+        "source",
+        "inspection_time_utc"
+      ],
+      "primary_key": [
+        "dataset_record_id"
+      ],
+      "foreign_keys": []
+    },
+    "participants": {
+      "columns": [
+        "participant_id",
+        "dataset_namespace",
+        "dataset_version",
+        "dataset_participant_key",
+        "version_record_key",
+        "has_subject_directory",
+        "identity_evidence",
+        "cross_version_equivalence",
+        "dataset_record_id",
+        "persistent_identity_status"
+      ],
+      "primary_key": [
+        "version_record_key"
+      ],
+      "foreign_keys": [
+        {
+          "field": "dataset_record_id",
+          "target_table": "dataset_registry",
+          "target_field": "dataset_record_id",
+          "nullable": false
+        }
+      ]
+    },
+    "acquisitions": {
+      "columns": [
+        "acquisition_id",
+        "dataset_namespace",
+        "dataset_version",
+        "participant_id",
+        "session_id",
+        "modality",
+        "datatype",
+        "task",
+        "acquisition",
+        "run",
+        "echo",
+        "direction",
+        "recording",
+        "suffix",
+        "source_path",
+        "bids_entities",
+        "companion_paths",
+        "missing_companions",
+        "git_object_id",
+        "git_mode",
+        "source_hash",
+        "source_hash_status",
+        "dataset_record_id",
+        "participant_record_key",
+        "source_file_ref_id"
+      ],
+      "primary_key": [
+        "acquisition_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "dataset_record_id",
+          "target_table": "dataset_registry",
+          "target_field": "dataset_record_id",
+          "nullable": false
+        },
+        {
+          "field": "participant_record_key",
+          "target_table": "participants",
+          "target_field": "version_record_key",
+          "nullable": false
+        },
+        {
+          "field": "source_file_ref_id",
+          "target_table": "file_references",
+          "target_field": "file_ref_id",
+          "nullable": false
+        }
+      ]
+    },
+    "file_references": {
+      "columns": [
+        "dataset_namespace",
+        "dataset_version",
+        "file_path",
+        "file_roles",
+        "git_object_id",
+        "git_mode",
+        "annex_key",
+        "hash_algorithm",
+        "declared_content_hash",
+        "declared_size_bytes",
+        "declared_hash_status",
+        "verified_content_hash",
+        "content_verification_status",
+        "file_ref_id",
+        "dataset_record_id"
+      ],
+      "primary_key": [
+        "file_ref_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "dataset_record_id",
+          "target_table": "dataset_registry",
+          "target_field": "dataset_record_id",
+          "nullable": false
+        }
+      ]
+    },
+    "acquisition_files": {
+      "columns": [
+        "acquisition_id",
+        "file_ref_id",
+        "file_role"
+      ],
+      "primary_key": [
+        "acquisition_id",
+        "file_ref_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "acquisition_id",
+          "target_table": "acquisitions",
+          "target_field": "acquisition_id",
+          "nullable": false
+        },
+        {
+          "field": "file_ref_id",
+          "target_table": "file_references",
+          "target_field": "file_ref_id",
+          "nullable": false
+        }
+      ]
+    },
+    "pairings": {
+      "columns": [
+        "pair_id",
+        "dataset_namespace",
+        "dataset_version",
+        "left_acquisition_id",
+        "right_acquisition_id",
+        "participant_id",
+        "task",
+        "mri_direction",
+        "pairing_policy",
+        "session_policy",
+        "expected_cardinality",
+        "evidence_source",
+        "identity_evidence_status",
+        "dataset_record_id",
+        "participant_record_key",
+        "independent_identity_evidence_id",
+        "review_status"
+      ],
+      "primary_key": [
+        "pair_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "dataset_record_id",
+          "target_table": "dataset_registry",
+          "target_field": "dataset_record_id",
+          "nullable": false
+        },
+        {
+          "field": "participant_record_key",
+          "target_table": "participants",
+          "target_field": "version_record_key",
+          "nullable": false
+        },
+        {
+          "field": "left_acquisition_id",
+          "target_table": "acquisitions",
+          "target_field": "acquisition_id",
+          "nullable": false
+        },
+        {
+          "field": "right_acquisition_id",
+          "target_table": "acquisitions",
+          "target_field": "acquisition_id",
+          "nullable": false
+        }
+      ]
+    },
+    "derivatives": {
+      "columns": [
+        "derivative_id",
+        "dataset_namespace",
+        "dataset_version",
+        "participant_id",
+        "derivative_path",
+        "candidate_parent_ids",
+        "declared_parent_ids",
+        "lineage_status",
+        "processing_configuration",
+        "pipeline_version",
+        "git_object_id",
+        "derivative_hash",
+        "derivative_hash_status",
+        "dataset_record_id",
+        "participant_record_key",
+        "file_ref_id",
+        "parent_source_ids",
+        "provenance_evidence_status"
+      ],
+      "primary_key": [
+        "derivative_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "dataset_record_id",
+          "target_table": "dataset_registry",
+          "target_field": "dataset_record_id",
+          "nullable": false
+        },
+        {
+          "field": "participant_record_key",
+          "target_table": "participants",
+          "target_field": "version_record_key",
+          "nullable": false
+        },
+        {
+          "field": "file_ref_id",
+          "target_table": "file_references",
+          "target_field": "file_ref_id",
+          "nullable": false
+        }
+      ]
+    },
+    "participant_equivalence": {
+      "columns": [
+        "equivalence_id",
+        "left_participant_record_key",
+        "right_participant_record_key",
+        "evidence_source",
+        "evidence_type",
+        "review_status"
+      ],
+      "primary_key": [
+        "equivalence_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "left_participant_record_key",
+          "target_table": "participants",
+          "target_field": "version_record_key",
+          "nullable": false
+        },
+        {
+          "field": "right_participant_record_key",
+          "target_table": "participants",
+          "target_field": "version_record_key",
+          "nullable": false
+        }
+      ]
+    },
+    "splits": {
+      "columns": [
+        "membership_id",
+        "participant_record_key",
+        "acquisition_id",
+        "derivative_id",
+        "analysis_id",
+        "fold",
+        "split",
+        "analysis_role",
+        "evidence_origin"
+      ],
+      "primary_key": [
+        "membership_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "participant_record_key",
+          "target_table": "participants",
+          "target_field": "version_record_key",
+          "nullable": false
+        },
+        {
+          "field": "acquisition_id",
+          "target_table": "acquisitions",
+          "target_field": "acquisition_id",
+          "nullable": true
+        },
+        {
+          "field": "derivative_id",
+          "target_table": "derivatives",
+          "target_field": "derivative_id",
+          "nullable": true
+        }
+      ]
+    },
+    "metric_population": {
+      "columns": [
+        "membership_id",
+        "analysis_id",
+        "participant_record_key",
+        "sample_id",
+        "inclusion_status",
+        "aggregation_level",
+        "evidence_origin"
+      ],
+      "primary_key": [
+        "membership_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "participant_record_key",
+          "target_table": "participants",
+          "target_field": "version_record_key",
+          "nullable": true
+        }
+      ]
+    },
+    "metric_summary": {
+      "columns": [
+        "metric_id",
+        "analysis_id",
+        "metric_name",
+        "reported_denominator",
+        "aggregation_policy",
+        "evidence_origin"
+      ],
+      "primary_key": [
+        "metric_id"
+      ],
+      "foreign_keys": []
+    }
+  }
+}
