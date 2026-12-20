@@ -1,0 +1,34 @@
+{
+  "ds004796": {
+    "dataset_namespace": "openneuro:ds004796",
+    "dataset_version": "1.1.0",
+    "expected_git_commit": "43d5135ee242c4bb112274b9364eb4eb6e7ec69c",
+    "acquisition_rules": [
+      {
+        "datatype": "eeg",
+        "modality": "EEG",
+        "anchor_extension": ".vhdr",
+        "companion_extensions": [".eeg", ".vmrk"]
+      },
+      {
+        "datatype": "func",
+        "modality": "MRI",
+        "anchor_extension": ".nii.gz",
+        "companion_extensions": []
+      }
+    ]
+  },
+  "ds004504": {
+    "dataset_namespace": "openneuro:ds004504",
+    "dataset_version": "1.0.9",
+    "expected_git_commit": "63b2ec152bc3cd4487d131124f10f767ebe543bc",
+    "acquisition_rules": [
+      {
+        "datatype": "eeg",
+        "modality": "EEG",
+        "anchor_extension": ".set",
+        "companion_extensions": []
+      }
+    ]
+  }
+}
