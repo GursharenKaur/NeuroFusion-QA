@@ -1,0 +1,56 @@
+{
+  "protocol_version": "2.0-draft",
+  "status": "draft_pending_pre_freeze_review",
+  "audited_families": ["I1", "I2", "I3", "I4", "I5", "I6"],
+  "E1": {
+    "legacy_configurations": 600,
+    "legacy_severities": [0.01, 0.05, 0.1, 0.25],
+    "legacy_seeds": [7, 17, 27, 57, 67],
+    "evaluation": "preserve_legacy_results_and_document_legacy_evaluator_limitations"
+  },
+  "E2": {
+    "minimum_distinct_synthetic_configurations": 100,
+    "participant_counts": [8, 16, 32, 64, 128],
+    "profiles": ["balanced_multimodal", "optional_modalities", "repeated_acquisitions", "multiple_derivatives", "independent_namespaces"],
+    "seeds": [103, 211, 307, 419],
+    "real_controls": ["ds004796", "ds004504"],
+    "require_distinct_semantic_configuration_fingerprints": true
+  },
+  "E3": {
+    "dataset_versions": {"ds004796": "1.1.0", "ds004504": "1.0.9"},
+    "requested_severities": [0.01, 0.05, 0.1, 0.2],
+    "seeds": [503, 607, 701, 809, 907],
+    "target_distinct_configurations_per_applicable_family_and_dataset": 20,
+    "applicability": {
+      "ds004796": ["C1", "C2", "C3", "C4", "C5", "C6"],
+      "ds004504": ["C1", "C2", "C3", "C5", "C6"]
+    },
+    "C1_scope": "combined_inventories_with_dataset_specific_target_population",
+    "C4_evidence_conditions": ["reviewed_identity_evidence_when_available", "evidence_withheld"],
+    "rounding": "record_actual_integer_affected_count_and_actual_fraction; never disguise_duplicate_mutations_as_distinct_jobs",
+    "fault_reference": "immutable_reference_evidence_separate_from_hidden_expected_findings"
+  },
+  "E4": {
+    "methods": ["official_BIDS_Validator", "CuBIDS", "conventional_relational_checks", "IdentityGuard_BIDS_V2"],
+    "unsupported": "report_separately_from_detection_failure"
+  },
+  "E5": {
+    "minimum_distinct_combined_fault_configurations": 30,
+    "seed_start": 12001,
+    "require_previous_unused_mutation_signatures": true
+  },
+  "E6": {
+    "target_manifest_record_counts": [100, 1000, 10000, 100000, 1000000],
+    "minimum_repetitions": 5,
+    "device": "CPU",
+    "core_audit_separate_from_manifest_construction_and_hashing": true,
+    "largest_size": "if_practical_report_any_infeasible_runs_explicitly"
+  },
+  "scoring": {
+    "confirmed_violation_is_positive": true,
+    "unverifiable_is_separate_assessment": true,
+    "never_filter_predictions_by_expected_affected_records": true,
+    "configuration_is_uncertainty_sampling_unit": true,
+    "preserve_every_scheduled_job_and_failure": true
+  }
+}
