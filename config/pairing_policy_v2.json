@@ -1,0 +1,21 @@
+{
+  "policy_version": "1.0",
+  "datasets": [
+    {
+      "dataset_namespace": "openneuro:ds004796",
+      "dataset_version": "1.1.0",
+      "applicable": true,
+      "pairing_policy": "same_dataset_participant_and_task",
+      "session_policy": "separate_acquisition_sessions_allowed",
+      "left_modality": "EEG",
+      "right_modality": "MRI",
+      "task_rule": "same_task",
+      "session_rule": "allow_separate"
+    },
+    {
+      "dataset_namespace": "openneuro:ds004504",
+      "dataset_version": "1.0.9",
+      "applicable": false
+    }
+  ]
+}

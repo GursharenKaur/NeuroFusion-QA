@@ -1,0 +1,13 @@
+{
+  "source_version": "1.0",
+  "datasets": [
+    {
+      "dataset_accession": "ds004796",
+      "dataset_namespace": "openneuro:ds004796",
+      "dataset_version": "1.1.0",
+      "git_commit": "43d5135ee242c4bb112274b9364eb4eb6e7ec69c",
+      "dataset_doi": "10.18112/openneuro.ds004796.v1.1.0",
+      "description_doi": "10.1038/s41597-024-03106-5"
+    }
+  ]
+}
