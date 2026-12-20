@@ -1,0 +1,48 @@
+{
+  "policy_version": "1.0",
+  "description": "Independent relationship rules for the combined V2 manifests; optional pairing and derivative populations are not required to be complete.",
+  "relationships": [
+    {
+      "name": "participant_acquisition",
+      "edge_table": "acquisitions",
+      "edge_id_fields": ["acquisition_id"],
+      "left": {"table": "participants", "key": "version_record_key", "edge_field": "participant_record_key", "minimum": 0},
+      "right": {"table": "acquisitions", "key": "acquisition_id", "edge_field": "acquisition_id", "minimum": 1},
+      "cardinality": "one_to_many"
+    },
+    {
+      "name": "acquisition_file",
+      "edge_table": "acquisition_files",
+      "edge_id_fields": ["acquisition_id", "file_ref_id"],
+      "left": {"table": "acquisitions", "key": "acquisition_id", "edge_field": "acquisition_id", "minimum": 0},
+      "right": {"table": "file_references", "key": "file_ref_id", "edge_field": "file_ref_id", "minimum": 0},
+      "cardinality": "many_to_many"
+    },
+    {
+      "name": "acquisition_anchor",
+      "edge_table": "acquisition_files",
+      "edge_id_fields": ["acquisition_id", "file_ref_id"],
+      "left": {"table": "acquisitions", "key": "acquisition_id", "edge_field": "acquisition_id", "minimum": 1},
+      "right": {"table": "file_references", "key": "file_ref_id", "edge_field": "file_ref_id", "minimum": 0},
+      "cardinality": "one_to_one",
+      "edge_where": {"file_role": "anchor"}
+    },
+    {
+      "name": "cross_modal_pairing",
+      "edge_table": "pairings",
+      "edge_id_fields": ["pair_id"],
+      "left": {"table": "acquisitions", "key": "acquisition_id", "edge_field": "left_acquisition_id", "minimum": 0},
+      "right": {"table": "acquisitions", "key": "acquisition_id", "edge_field": "right_acquisition_id", "minimum": 0},
+      "cardinality": "one_to_many",
+      "declaration_field": "expected_cardinality"
+    },
+    {
+      "name": "participant_derivative",
+      "edge_table": "derivatives",
+      "edge_id_fields": ["derivative_id"],
+      "left": {"table": "participants", "key": "version_record_key", "edge_field": "participant_record_key", "minimum": 0},
+      "right": {"table": "derivatives", "key": "derivative_id", "edge_field": "derivative_id", "minimum": 1},
+      "cardinality": "one_to_many"
+    }
+  ]
+}

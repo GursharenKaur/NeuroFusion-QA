@@ -13,6 +13,7 @@ from .manifest_v2 import (
 )
 
 from .identity_v2 import audit_identity_v2
+from .cardinality_v2 import audit_cardinality_v2, load_join_policy
 
 
 def main() -> int:
@@ -39,6 +40,14 @@ def main() -> int:
         required=True,
     )
 
+    parser.add_argument(
+        "--families", nargs="+", choices=["I1", "I2"],
+        default=["I1", "I2"],
+    )
+    parser.add_argument(
+        "--join-policy", type=Path,
+        default=Path("config/join_policy_v2.json"),
+    )
     args = parser.parse_args()
 
     schema = load_schema(args.schema)
@@ -48,13 +57,21 @@ def main() -> int:
         schema,
     )
 
-    findings = audit_identity_v2(tables)
+    families = [family for family in ("I1", "I2") if family in args.families]
+    findings = []
+    policy_sha256 = None
+    if "I1" in families:
+        findings.extend(audit_identity_v2(tables))
+    if "I2" in families:
+        rules, policy_sha256 = load_join_policy(args.join_policy)
+        findings.extend(audit_cardinality_v2(tables, rules))
 
     summary = {
         "framework": "IdentityGuard-BIDS V2",
         "schema_version": schema["schema_version"],
 
-        "families_executed": ["I1"],
+        "families_executed": families,
+        "join_policy_sha256": policy_sha256,
 
         "finding_count": len(findings),
 
