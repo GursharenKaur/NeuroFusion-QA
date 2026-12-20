@@ -1,0 +1,29 @@
+{
+  "policy_version": "1.0",
+  "analyses": [
+    {
+      "analysis_id": "pearl_subject_cv_fixture",
+      "allowed_scopes": [["openneuro:ds004796", "1.1.0"]],
+      "allowed_folds": ["0", "1", "2", "3", "4"],
+      "context_rule": "per_fold",
+      "split_roles": {"train": ["training"], "validation": ["model_selection"], "test": ["held_out_evaluation"]},
+      "incompatible_splits": [["train", "validation"], ["train", "test"], ["validation", "test"]],
+      "subject_independence": true,
+      "source_independence": true,
+      "derivative_independence": true,
+      "verified_content_independence": false
+    },
+    {
+      "analysis_id": "alzheimer_subject_cv_fixture",
+      "allowed_scopes": [["openneuro:ds004504", "1.0.9"]],
+      "allowed_folds": ["0", "1", "2", "3", "4"],
+      "context_rule": "per_fold",
+      "split_roles": {"train": ["training"], "validation": ["model_selection"], "test": ["held_out_evaluation"]},
+      "incompatible_splits": [["train", "validation"], ["train", "test"], ["validation", "test"]],
+      "subject_independence": true,
+      "source_independence": true,
+      "derivative_independence": true,
+      "verified_content_independence": false
+    }
+  ]
+}
