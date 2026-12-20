@@ -14,6 +14,7 @@ from .manifest_v2 import (
 
 from .identity_v2 import audit_identity_v2
 from .cardinality_v2 import audit_cardinality_v2, load_join_policy
+from .lineage_v2 import audit_lineage_v2, load_lineage_policy
 from .pairing_v2 import (
     audit_pairing_v2, load_pairing_policy, load_identity_evidence,
 )
@@ -44,8 +45,8 @@ def main() -> int:
     )
 
     parser.add_argument(
-        "--families", nargs="+", choices=["I1", "I2", "I3"],
-        default=["I1", "I2", "I3"],
+        "--families", nargs="+", choices=["I1", "I2", "I3", "I4"],
+        default=["I1", "I2", "I3", "I4"],
     )
     parser.add_argument(
         "--join-policy", type=Path,
@@ -57,6 +58,10 @@ def main() -> int:
     )
     parser.add_argument("--pairing-evidence", type=Path)
     parser.add_argument("--pairing-review", type=Path)
+    parser.add_argument(
+        "--lineage-policy", type=Path,
+        default=Path("config/lineage_policy_v2.json"),
+    )
     parser.add_argument("--summary-only", action="store_true",
                         help="Print counts only; still save all findings")
     args = parser.parse_args()
@@ -68,11 +73,12 @@ def main() -> int:
         schema,
     )
 
-    families = [family for family in ("I1", "I2", "I3") if family in args.families]
+    families = [family for family in ("I1", "I2", "I3", "I4") if family in args.families]
     findings = []
     policy_sha256 = None
     pairing_policy_sha256 = None
     evidence_sha256 = review_sha256 = None
+    lineage_policy_sha256 = None
     if "I1" in families:
         findings.extend(audit_identity_v2(tables))
     if "I2" in families:
@@ -86,6 +92,10 @@ def main() -> int:
         review_sha256 = evidence.review_sha256
         findings.extend(audit_pairing_v2(tables, policies, evidence))
 
+    if "I4" in families:
+        lineage_policy, lineage_policy_sha256 = load_lineage_policy(args.lineage_policy)
+        findings.extend(audit_lineage_v2(tables, lineage_policy))
+
     summary = {
         "framework": "IdentityGuard-BIDS V2",
         "schema_version": schema["schema_version"],
@@ -95,6 +105,7 @@ def main() -> int:
         "pairing_policy_sha256": pairing_policy_sha256,
         "pairing_evidence_sha256": evidence_sha256,
         "pairing_review_sha256": review_sha256,
+        "lineage_policy_sha256": lineage_policy_sha256,
         "confirmed_violation_count": sum(
             f.status.value == "confirmed_violation" for f in findings
         ),

@@ -1,0 +1,10 @@
+{
+  "policy_version": "1.0",
+  "verified_file_hash_statuses": ["verified", "verified_match", "locally_verified"],
+  "participant_scoped_derivatives": true,
+  "cross_participant_signal_duplicates": "review",
+  "signal_file_extensions": {
+    "EEG": [".eeg", ".set", ".edf", ".bdf", ".fif", ".fdt"],
+    "MRI": [".nii.gz", ".nii"]
+  }
+}
