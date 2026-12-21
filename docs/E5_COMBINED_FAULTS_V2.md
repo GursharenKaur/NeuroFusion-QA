@@ -29,7 +29,7 @@ independent original reference. Not-retrieved MRI evidence should produce an
 unverifiable source outcome, not a confirmed content mismatch. Synthetic
 pairing authority is constructed, not a human review or real evidence.
 
-Formal seeds 12001–12033, counts 22–54, stratum order as listed; development
+Formal seeds 12001–12033, counts 22-53 excluding 32, plus 63 and 65, stratum order as listed; development
 seeds 11001–11009, counts 54–62. Semantic fingerprint disjointness is checked
 across development/formal designs in tests and within each generated bundle.
 E2 participant counts differ from E5, so base graphs cannot be identical.
@@ -62,3 +62,21 @@ completed, six positive, three clean, 20 confirmed expected findings, one
 unverifiable expected finding, no unexpected confirmed/unverifiable findings;
 nine exact combined-set matches. These are development-only observations,
 not formal results. No formal audit was run in the sandbox.
+
+
+## Pre-execution formal generation correction
+
+The first formal generation attempt was blocked by the
+E2 participant-count overlap safeguard.
+
+The count of 32 was replaced with 63 to avoid E2 overlap.
+The count of 54 was replaced with 65 to avoid overlap
+with E5 development participant-count parameters.
+
+No formal audits had been executed before this correction.
+The corruption families, seeds, configuration counts,
+auditor implementation, frozen policies and evaluator
+remain unchanged.
+
+The unsuccessful generation attempt and its execution
+log are retained for reproducibility.

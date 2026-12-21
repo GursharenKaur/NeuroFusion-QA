@@ -32,14 +32,20 @@ def design(mode, protocol):
         raise ValueError("Unknown mode")
     start = protocol["E5"]["seed_start"] if mode == "formal" else 11001
     repeats = 5 if mode == "formal" else 1
+    def participant_count(i):
+        if mode == "development":
+            return 54 + i
+        # Minimal pre-audit correction to ensure disjoint counts.
+        return {32: 63, 54: 65}.get(22 + i, 22 + i)
+
     specs = []
     for group, profile in GROUPS:
         for _ in range(repeats):
             i = len(specs)
-            specs.append((group, profile, 22 + i if mode == "formal" else 54 + i, start + i))
+            specs.append((group, profile, participant_count(i), start + i))
     for profile in CLEAN_PROFILES:
         i = len(specs)
-        specs.append(("clean", profile, 22 + i if mode == "formal" else 54 + i, start + i))
+        specs.append(("clean", profile, participant_count(i), start + i))
     if mode == "formal" and repeats * len(GROUPS) < protocol["E5"]["minimum_distinct_combined_fault_configurations"]:
         raise ValueError("Design does not meet protocol minimum")
     return specs

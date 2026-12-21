@@ -26,6 +26,16 @@ class CombinedFaultsTests(unittest.TestCase):
         self.assertEqual(len(formal),33)
         self.assertEqual(sum(x[0]!="clean" for x in formal),30)
         self.assertFalse({x[3] for x in formal}&{x[3] for x in dev})
+        e2_counts = (
+            set(self.protocol["E2"]["participant_counts"])
+            | {8, 9, 10, 11, 12}
+        )
+        self.assertFalse(
+            {x[2] for x in formal + dev} & e2_counts
+        )
+        self.assertFalse(
+            {x[2] for x in formal} & {x[2] for x in dev}
+        )
         signs=[g.semantic_signature(g.scenario(n,p,s)) for _,p,n,s in formal+dev]
         self.assertEqual(len(signs),len(set(signs)))
 
