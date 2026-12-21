@@ -166,3 +166,34 @@ resource constraints.
 The original frozen auditor and evaluator remain
 unchanged.
 
+
+## Final pre-execution resource configuration
+
+Closing unrelated applications increased available
+physical memory to approximately 1.75-2+ GiB.
+
+Before any formal E6 measurements were performed,
+the resource plan was revised to permit all five
+protocol-specified target sizes.
+
+Final formal limits:
+
+- Maximum target records: 1000000
+- System available-memory reserve: 768 MiB
+- Maximum process peak memory: 1024 MiB
+- Recommended initial available memory: at least 1792 MiB
+- Timeout per construction or repetition: 900 seconds
+- Disk reserve: 5 GiB
+- Five repetitions per target size
+- Sequential CPU execution
+
+All 25 measurements are scheduled. Execution of larger
+workloads remains conditional on resource safeguards.
+
+Resource-limited, incomplete and unattempted measurements
+will be preserved and reported explicitly.
+
+No formal performance measurements had been executed
+before this resource-plan revision. The original frozen
+auditor, evaluator and policies remain unchanged.
+
