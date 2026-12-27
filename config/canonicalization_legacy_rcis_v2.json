@@ -1,0 +1,10 @@
+{
+  "policy_version": "1.0",
+  "default": {
+    "unicode_nfkc": true,
+    "casefold": true,
+    "remove_separators": true,
+    "normalize_numeric": true
+  },
+  "scope_overrides": []
+}
