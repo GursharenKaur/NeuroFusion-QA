@@ -12,7 +12,7 @@ from neurofusion_qa.relational_baseline_enhanced_v2 import evaluate
 import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from report_assessment_status_v2 import report_counts, summarize, collect, sha256
+from report_assessment_status_v2 import report_counts, summarize, collect, sha256, mutation_metadata
 from run_reviewed_pairing_coverage_v2 import expected_status, masked_evidence, score
 from neurofusion_qa.pairing_v2 import IdentityEvidence, parse_pairing_policy
 
@@ -97,6 +97,39 @@ class AssessmentReporterTest(unittest.TestCase):
         report["finding_count"] += 1
         with self.assertRaises(ValueError):
             report_counts(report)
+
+    def test_e5_legacy_edit_time_coordinates(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            ap, tp, ip = (root / n for n in ("audit.json","truth.json","index.json"))
+            ap.write_text(json.dumps(self.report()))
+            mutations = [
+                dict(table="metric_summary", row=0, field="reported_denominator", before="4", after="3"),
+                dict(table="metric_population", row=1, before={"sample_id":"x"}, after=None),
+                dict(table="metric_population", row=1, field="included", before="false", after="true"),
+            ]
+            tp.write_text(json.dumps(dict(experiment_id="demo",dataset="synthetic_fixture",
+                                          corruption_family="C5_C6",mutations=mutations)))
+            j = dict(experiment_id="demo",dataset="synthetic_fixture",corruption_family="C5_C6",
+                     execution_status="completed",truth_path=str(tp),truth_sha256=sha256(tp),
+                     audit_path=str(ap),audit_sha256=sha256(ap))
+            ip.write_text(json.dumps(dict(jobs=[j])))
+            result = collect([("E5",ip)])
+            self.assertEqual(result["verified"],1)
+            row = result["jobs"][0]
+            self.assertEqual(row["mutation_operations"],3)
+            self.assertEqual(row["edit_time_coordinate_count"],2)
+            self.assertIsNone(row["mutated_rows"])
+            self.assertEqual(row["mutation_coordinate_unit"],"edit_time_table_row")
+            self.assertEqual(row["total"]["applicable_emitted_findings"],3)
+            self.assertEqual(result["benchmark_verification"]["E5"]["verified"],1)
+
+    def test_reject_mixed_mutation_coordinate_layout(self):
+        with self.assertRaises(ValueError):
+            mutation_metadata([dict(table="pairings",row_index=0),dict(table="pairings",row=0)])
+        with self.assertRaises(ValueError):
+            mutation_metadata([dict(table="pairings",row_index=-1)])
+        self.assertEqual(mutation_metadata([dict(table="pairings",row_index=2)] )["mutated_rows"],1)
 
     def test_hash_verified_groups_and_failure_retention(self):
         with tempfile.TemporaryDirectory() as d:

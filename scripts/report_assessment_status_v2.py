@@ -57,6 +57,40 @@ def summarize(c):
                 (c["confirmed_violation"] + c["valid_relationship"]) / n if n else None}
 
 
+def mutation_metadata(mutations):
+    """Distinguish final-candidate mutation coordinates from E5 edit-time coordinates.
+
+    E5 can perform multiple field edits and deletions; an edit-time row index is
+    not a stable final-candidate record identity and must not be counted as such.
+    """
+    if not isinstance(mutations, list):
+        raise ValueError("Mutation records must be a list")
+    if not mutations:
+        return dict(mutation_operations=0, mutation_coordinate_unit="none",
+                    mutated_rows=0, edit_time_coordinate_count=None)
+    layouts = set()
+    coordinates = set()
+    for m in mutations:
+        if not isinstance(m, dict):
+            raise ValueError("Malformed mutation record")
+        fields = set(m) & {"row_index", "row"}
+        if len(fields) != 1:
+            raise ValueError("Mutation must declare exactly one row-coordinate field")
+        field = fields.pop()
+        table, position = m.get("table"), m[field]
+        if not isinstance(table, str) or not table.strip() or type(position) is not int or position < 0:
+            raise ValueError("Invalid mutation table or row coordinate")
+        layouts.add(field)
+        coordinates.add((table, position))
+    if len(layouts) != 1:
+        raise ValueError("Mixed row-coordinate layouts within one truth artifact")
+    legacy = layouts == {"row"}
+    return dict(mutation_operations=len(mutations),
+                mutation_coordinate_unit="edit_time_table_row" if legacy else "target_table_row_index",
+                mutated_rows=None if legacy else len(coordinates),
+                edit_time_coordinate_count=len(coordinates) if legacy else None)
+
+
 def collect(indexes):
     jobs = []
     groups = defaultdict(Counter)
@@ -83,8 +117,7 @@ def collect(indexes):
                 row["requested_severity"] = truth.get("requested_severity")
                 for key in ("actual_affected_count", "eligible_count", "actual_severity", "severity_kind"):
                     row[key] = truth.get(key)
-                row["mutated_rows"] = len({(m["table"], m["row_index"])
-                                            for m in truth.get("mutations", [])})
+                row.update(mutation_metadata(truth.get("mutations", [])))
                 counts = report_counts(bound(j["audit_path"], j["audit_sha256"]))
                 row["by_invariant"] = {inv: summarize(c) for inv, c in counts.items()}
                 row["total"] = summarize(sum(counts.values(), Counter()))
@@ -98,10 +131,19 @@ def collect(indexes):
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 row["status"] = "invalid"
                 row["reason"] = str(exc)
+    by_benchmark = defaultdict(Counter)
+    for job in jobs:
+        c = by_benchmark[job["benchmark"]]
+        c["scheduled"] += 1
+        c["verified"] += job.get("status") == "verified"
+        c["invalid"] += job.get("status") == "invalid"
+        c["not_completed"] += job["execution_status"] != "completed"
     return dict(assessment_unit="emitted finding group (one finding object per audit report)",
                 interpretation="Counts exclude non-emitted passing checks. Not applicable is excluded "
                                "from fraction denominators. Do not infer record-level verification coverage.",
                 scheduled=len(jobs), verified=sum(j.get("status") == "verified" for j in jobs),
+                benchmark_verification={b: dict(c) for b,c in sorted(by_benchmark.items())},
+                grouping_dataset_unit="injected/configuration dataset label, not record-resolved finding attribution",
                 groups=[dict(benchmark=k[0], dataset=k[1], family=k[2], severity=k[3],
                              invariant=k[4], **summarize(v))
                         for k, v in sorted(groups.items(), key=lambda kv: str(kv[0]))],
